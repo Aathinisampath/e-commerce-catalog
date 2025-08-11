@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-commerce Catalog</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f5f5f5;
+  }
+  header {
+    background: #333;
+    color: white;
+    padding: 15px;
+    text-align: center;
+  }
+  .filters {
+    background: white;
+    padding: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .filters input, .filters select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+  }
+  .product {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s;
+  }
+  .product:hover {
+    transform: scale(1.02);
+  }
+  .product img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+  }
+  .product .info {
+    padding: 10px;
+    flex-grow: 1;
+  }
+  .product h3 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .product p {
+    font-size: 14px;
+    color: #555;
+  }
+  .price {
+    font-weight: bold;
+    margin-top: 5px;
+    color: green;
+  }
+  .rating {
+    font-size: 13px;
+    color: #f39c12;
+  }
+  @media (max-width: 500px) {
+    .filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>E-commerce Catalog</h1>
+</header>
+
+<div class="filters">
+  <input type="text" id="search" placeholder="Search products...">
+  <select id="category">
+    <option value="all">All Categories</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Clothing">Clothing</option>
+    <option value="Home">Home</option>
+    <option value="Footwear">Footwear</option>
+    <option value="Accessories">Accessories</option>
+  </select>
+  <input type="number" id="minPrice" placeholder="Min Price">
+  <input type="number" id="maxPrice" placeholder="Max Price">
+  <select id="sort">
+    <option value="default">Sort By</option>
+    <option value="price-asc">Price: Low to High</option>
+    <option value="price-desc">Price: High to Low</option>
+    <option value="rating">Top Rated</option>
+  </select>
+</div>
+
+<div class="products" id="product-list"></div>
+
+<script>
+const products = [
+  { name: "Wireless Headphones", category: "Electronics", price: 2499, rating: 4.5, tags: ["wireless","music"], image: "images/headphone.jpg" },
+  { name: "Cotton Shirt", category: "Clothing", price: 799, rating: 4.1, tags: ["shirt","casual"], image: "images/shirts.jpg" },
+  { name: "Smartwatch", category: "Electronics", price: 6999, rating: 4.6, tags: ["fitness","wearable"], image: "images/watch.jpg" },
+  { name: "Desk Lamp", category: "Home", price: 1499, rating: 4.2, tags: ["lamp","light"], image: "images/lamp.jpg" },
+  { name: "Sneakers", category: "Footwear", price: 2399, rating: 4.3, tags: ["shoes","running"], image: "images/sneakers.jpg" },
+  { name: "Coffee Mug", category: "Home", price: 299, rating: 4.0, tags: ["mug","kitchen"], image: "images/coffee.jpg" },
+  { name: "Tote Bag", category: "Accessories", price: 499, rating: 4.0, tags: ["bag","eco"], image: "images/bag.jpg" },
+  { name: "27\" Monitor", category: "Electronics", price: 12999, rating: 4.7, tags: ["display","gaming"], image: "images/monitor.jpg" },
+  { name: "Bluetooth Speaker", category: "Electronics", price: 3499, rating: 4.4, tags: ["speaker","music"], image: "images/speaker.jpg" },
+  { name: "Running Shorts", category: "Clothing", price: 699, rating: 4.2, tags: ["shorts","sports"], image: "images/shopping.webp" }
+];
+
+const productList = document.getElementById("product-list");
+const searchInput = document.getElementById("search");
+const categorySelect = document.getElementById("category");
+const minPriceInput = document.getElementById("minPrice");
+const maxPriceInput = document.getElementById("maxPrice");
+const sortSelect = document.getElementById("sort");
+
+function displayProducts(filteredProducts) {
+  productList.innerHTML = "";
+  if (filteredProducts.length === 0) {
+    productList.innerHTML = "<p style='grid-column:1/-1;text-align:center;'>No products found.</p>";
+    return;
+  }
+  filteredProducts.forEach(p => {
+    const el = document.createElement("div");
+    el.className = "product";
+    el.innerHTML = `
+      <img src="${p.image}" alt="${p.name}">
+      <div class="info">
+        <h3>${p.name}</h3>
+        <p class="price">₹${p.price}</p>
+        <p class="rating">⭐ ${p.rating}</p>
+      </div>
+    `;
+    productList.appendChild(el);
+  });
+}
+
+function filterProducts() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const category = categorySelect.value;
+  const minPrice = Number(minPriceInput.value) || 0;
+  const maxPrice = Number(maxPriceInput.value) || Infinity;
+  const sortBy = sortSelect.value;
+
+  let filtered = products.filter(p => {
+    const matchesSearch =
+      p.name.toLowerCase().includes(searchTerm) ||
+      p.tags.some(tag => tag.includes(searchTerm));
+    const matchesCategory = category === "all" || p.category === category;
+    const matchesPrice = p.price >= minPrice && p.price <= maxPrice;
+    return matchesSearch && matchesCategory && matchesPrice;
+  });
+
+  if (sortBy === "price-asc") filtered.sort((a,b) => a.price - b.price);
+  if (sortBy === "price-desc") filtered.sort((a,b) => b.price - a.price);
+  if (sortBy === "rating") filtered.sort((a,b) => b.rating - a.rating);
+
+  displayProducts(filtered);
+}
+
+searchInput.addEventListener("input", filterProducts);
+categorySelect.addEventListener("change", filterProducts);
+minPriceInput.addEventListener("input", filterProducts);
+maxPriceInput.addEventListener("input", filterProducts);
+sortSelect.addEventListener("change", filterProducts);
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
